@@ -137,6 +137,9 @@ ns.enUS = {
 ["个人资源材质"] = "Personal Resource Texture",
 ["新版资源条自定义颜色"] = "New Resource Bar Custom Color",
 ["武僧坦克酒池使用数值"] = "Monk Tank Stagger Use Value",
+["无限服"] = "WoW Forever",
+["法师奥术充能"] = "Mage Arcane Charge",
+["法师奥术充能鼠标提示"] = "Show arcane charge boxes and countdown below personal resource\n|cffFF69B4Only on WoW Forever|r",
 ["底部"] = "Bottom",
 ["顶部"] = "Top",
 

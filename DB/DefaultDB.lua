@@ -83,6 +83,7 @@ ns.Defaults = {
 	myHPwidth = 200,			--个人资源宽度
 	myHPheight = 15,			--个人资源高度
 	myHPTexture = "PC-White",	--个人资源血条材质
+	myHPForeverMage = true,		--无限服：法师奥术充能格子
 	newClassBarSetColor = false,	--新版资源条自定义颜色开关
 	newClassBarColor = {r=1, g=1, b=1},	--新版资源条自定义颜色
 	

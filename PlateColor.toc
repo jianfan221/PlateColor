@@ -33,6 +33,7 @@ PlateAuras.lua
 PlateAurasWindow.lua
 PlateAurasList.lua
 Personal.lua
+PersonalForever.lua
 PlateColor.lua
 PlateDotList.lua
 PlateDotSetColor.lua

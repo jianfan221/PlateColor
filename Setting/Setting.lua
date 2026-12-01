@@ -405,4 +405,15 @@ ns.AddTab(L["个人资源"], function()
 	ns.AddCheckColor(L["新版资源条自定义颜色"], L["新版资源条自定义颜色"], "newClassBarSetColor", "newClassBarColor", ns.AllmyPowerBar)
 	ns.AddCheck(L["武僧坦克酒池使用数值"], L["武僧坦克酒池使用数值"], "myHPStaggerUseValue", ns.AllmyPowerBar)
 
+	-- 无限服专属（按职业配置自动生成）
+	if WOW_PROJECT_ID == WOW_PROJECT_CAMELOT and ns.PersonalForeverClasses then
+		ns.AddSection(L["无限服"])
+		for _, c in ipairs(ns.PersonalForeverClasses) do
+			ns.AddCheck(L[c.nameKey], L[c.tipKey], c.dbKey, function()
+				if ns.RefreshPersonalForever then ns.RefreshPersonalForever() end
+			end)
+			ns.AddDep("myHPSetup", {c.dbKey})
+		end
+	end
+
 end)
