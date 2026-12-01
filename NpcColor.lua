@@ -3,9 +3,18 @@
 --特定NPC一定是可打断怪的判断
 local function IsKickNpc(unitFrame)
 	local mapid = C_Map.GetBestMapForUnit("player")
-	if not ns.MM(mapid) and mapid == 2532 then--梦境裂隙BOSS区域,91小怪一定是可打断怪
+	if ns.MM(mapid) then return end
+	if mapid == 2532 then--梦境裂隙BOSS区域,91小怪一定是可打断怪
 		local npclevel = unitFrame.unit and UnitEffectiveLevel(unitFrame.unit) or 0
 		return  npclevel == 91
+	end
+	if mapid == 1004
+		and (C_ScenarioInfo.GetCriteriaInfo(1) and C_ScenarioInfo.GetCriteriaInfo(1).completed or false) == true -- Boss1
+        and (C_ScenarioInfo.GetCriteriaInfo(2) and C_ScenarioInfo.GetCriteriaInfo(2).completed or false) == true -- Boss2
+        and (C_ScenarioInfo.GetCriteriaInfo(3) and C_ScenarioInfo.GetCriteriaInfo(3).completed or false) == false -- Boss3
+		then--诸王之眠治疗之潮图腾
+		local npclevel = unitFrame.unit and UnitEffectiveLevel(unitFrame.unit) or 0
+		return  npclevel == 90 and UnitClassification(unitFrame.unit) == "normal"
 	end
 end
 
