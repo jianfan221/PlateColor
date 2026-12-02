@@ -23,7 +23,7 @@ local CLASS_CONFIG = {
 		events = { "UNIT_SPELLCAST_SUCCEEDED" },
 		onEvent = function(bar, event, unit, castGUID, spellID)
 			if event ~= "UNIT_SPELLCAST_SUCCEEDED" then return end
-			if unit ~= "player" or spellID ~= 400574 then return end -- 奥术充能
+			if unit ~= "player" or (spellID ~= 400574 and spellID ~= 1239696 and spellID ~= 1239697) then return end -- 奥术冲击 1/2/3级
 			bar:AddStack(18, false) -- 18 秒，叠层不刷新
 		end,
 	},
