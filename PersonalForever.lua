@@ -13,6 +13,9 @@ if WOW_PROJECT_ID ~= WOW_PROJECT_CAMELOT then return end
 --   hideWhenEmpty true=无层/死亡/到期后隐藏；缺省=常驻显示
 --   countdown  true=中间显示 expire 倒计时（缺省）；false=中间文本由职业用 bar:SetText 自行设置
 --   onEvent(bar, event, ...) 触发机制（职业自己的逻辑，调 bar:AddStack / bar:SetStacks / bar:SetText）
+
+-- 奥术冲击各等级 ID（无限服自定义）
+local ARCANE_BLAST_RANKS = { [400574] = true, [1239696] = true, [1239697] = true, [1239699] = true }
 local CLASS_CONFIG = {
 	MAGE = {
 		maxStacks = 4,
@@ -23,7 +26,7 @@ local CLASS_CONFIG = {
 		events = { "UNIT_SPELLCAST_SUCCEEDED" },
 		onEvent = function(bar, event, unit, castGUID, spellID)
 			if event ~= "UNIT_SPELLCAST_SUCCEEDED" then return end
-			if unit ~= "player" or (spellID ~= 400574 and spellID ~= 1239696 and spellID ~= 1239697) then return end -- 奥术冲击 1/2/3级
+			if unit ~= "player" or not ARCANE_BLAST_RANKS[spellID] then return end -- 奥术冲击 1/2/3/4级
 			bar:AddStack(18, false) -- 18 秒，叠层不刷新
 		end,
 	},
