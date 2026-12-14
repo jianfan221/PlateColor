@@ -10,7 +10,7 @@
 ## X-Curse-Project-ID: 307518
 ## X-Wago-ID: BKpgPa6E
 ## SavedVariables: PlateColorDB
-## Version: 20261205
+## Version: 20261215
 
 texture\TextureTable.lua
 DB\XML.xml
