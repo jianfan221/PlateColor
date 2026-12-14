@@ -494,6 +494,7 @@ if DoesTemplateExist("CustomAuraContainerTemplate") then
 			[56222] = taunt, -- 黑暗命令｜鲜血DK
 			[51399] = taunt, -- 死亡之握｜鲜血DK
 			[62124] = taunt, -- 清算之手｜防护骑
+			[20232] = taunt, -- 愤怒审判｜防护骑（无限服：愤怒圣印审判附带的嘲讽 debuff；正式服无此 ID，无副作用）
 			[116189] = taunt, -- 嚎镇八方｜酒仙武僧
 			[185245] = taunt, -- 折磨｜复仇DH
 			[2649] = taunt, -- 低吼｜猎人宠物
