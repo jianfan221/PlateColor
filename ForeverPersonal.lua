@@ -15,7 +15,7 @@ if WOW_PROJECT_ID ~= WOW_PROJECT_CAMELOT then return end
 --   onEvent(bar, event, ...) 触发机制（职业自己的逻辑，调 bar:AddStack / bar:SetStacks / bar:SetText）
 
 -- 奥术冲击各等级 ID（无限服自定义）
-local ARCANE_BLAST_RANKS = { [400574] = true, [1239696] = true, [1239697] = true, [1239699] = true }
+local ARCANE_BLAST_RANKS = { [400574] = true, [1239696] = true, [1239697] = true, [1239699] = true, [1239700] = true }
 local CLASS_CONFIG = {
 	MAGE = {
 		maxStacks = 4,
