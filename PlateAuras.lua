@@ -475,33 +475,48 @@ if DoesTemplateExist("CustomAuraContainerTemplate") then
 		end
 	end
 
-	-- ═══ 姓名板右侧自定义控制/减益容器（三组）═══
+	-- ═══ 姓名板右侧自定义控制/减益容器（control / controlAll / extra / taunt / mine）═══
 
-	-- ══ 组2 内置的额外监控减益（不限施放者；原左侧 myDebuff 组迁来）══
-	-- 组2 应包含的法术：每次现读开关构造（表若写成静态 local，会在加载期求值——那时 SavedVariables
-	-- 还没进来，而且开关变化后表不会重建，无法实时生效）
-	-- 嘲讽类取值为「显示嘲讽」开关 auraRTaunt，关掉即为 false（includeSpellIDs 按值判定，false = 不显示）
-	-- 且只在副本内生效（野外嘲讽意义不大，避免误显示）
-	local function GetRightExtraSpellMap()
-		local taunt = PlateColorDB.auraRTaunt ~= false and IsInInstance()
-		return {
-			[474515] = true, -- 断心药膏｜中毒｜最大生命降低30%，每秒自然伤害
-			[1217960] = true, -- 装弹手枪｜流血期间易伤20%｜密谋小径
-			[1250023] = true, -- 受保护｜充满保护欲的乌龟｜虚空之痕竞技场
-			[355] = taunt, -- 嘲讽｜战士（玩家嘲讽怪物时目标身上的 Apply Aura: Taunt 光环）
-			[1161] = taunt, -- 挑战怒吼｜战士（群嘲）
-			[6795] = taunt, -- 低吼｜守护德
-			[56222] = taunt, -- 黑暗命令｜鲜血DK
-			[51399] = taunt, -- 死亡之握｜鲜血DK
-			[62124] = taunt, -- 清算之手｜防护骑
-			[20232] = taunt, -- 愤怒审判｜防护骑（无限服：愤怒圣印审判附带的嘲讽 debuff；正式服无此 ID，无副作用）
-			[116189] = taunt, -- 嚎镇八方｜酒仙武僧
-			[185245] = taunt, -- 折磨｜复仇DH
-			[2649] = taunt, -- 低吼｜猎人宠物
-		}
+	-- ══ 组2 内置的额外监控减益（不限施放者，始终显示；原左侧 myDebuff 组迁来）══
+	-- 纯静态表：不依赖开关/副本状态，直接复用（需要往排除表里加键时用 CopyTable 拷一份，别改本表）
+	local RIGHT_EXTRA_SPELLS = {
+		[474515] = true, -- 断心药膏｜中毒｜最大生命降低30%，每秒自然伤害
+		[1217960] = true, -- 装弹手枪｜流血期间易伤20%｜密谋小径
+		[1250023] = true, -- 受保护｜充满保护欲的乌龟｜虚空之痕竞技场
+	}
+
+	-- ══ 组3 嘲讽类法术表 ══
+	-- 整体受「显示嘲讽」开关 auraRTaunt 控制（关掉即为 false，includeSpellIDs 按值判定，false = 不显示）
+	-- 「排除自己施放的」由组 filterString 的 !PLAYER 负责，不在表里区分
+	local RIGHT_TAUNT_SPELLS = {
+		[355] = true, -- 嘲讽｜战士（玩家嘲讽怪物时目标身上的 Apply Aura: Taunt 光环）
+		[1161] = true, -- 挑战怒吼｜战士（群嘲）
+		[6795] = true, -- 低吼｜守护德
+		[56222] = true, -- 黑暗命令｜鲜血DK
+		[51399] = true, -- 死亡之握｜鲜血DK
+		[62124] = true, -- 清算之手｜防护骑
+		[20232] = true, -- 愤怒审判｜防护骑（无限服：愤怒圣印审判附带的嘲讽 debuff；正式服无此 ID，无副作用）
+		[116189] = true, -- 嚎镇八方｜酒仙武僧
+		[185245] = true, -- 折磨｜复仇DH
+		[2649] = true, -- 低吼｜猎人宠物（仅副本内显示，见下方 RIGHT_TAUNT_INSTANCE_ONLY）
+	}
+	-- 仅在副本内显示的嘲讽法术（野外意义不大，避免误显示）
+	local RIGHT_TAUNT_INSTANCE_ONLY = {
+		[2649] = true, -- 低吼｜猎人宠物
+	}
+
+	-- 组3 应包含的法术：开关开启时，副本外排除「仅副本内显示」的条目
+	local function GetRightTauntSpellMap()
+		local enabled = PlateColorDB.auraRTaunt ~= false
+		local inInstance = IsInInstance()
+		local spellMap = {}
+		for spellID in pairs(RIGHT_TAUNT_SPELLS) do
+			spellMap[spellID] = enabled and (inInstance or not RIGHT_TAUNT_INSTANCE_ONLY[spellID])
+		end
+		return spellMap
 	end
 
-	-- 组3 应包含的法术：设置窗口列表里 show=true 的（只显示自己施放的）
+	-- 组4 应包含的法术：设置窗口列表里 show=true 的（只显示自己施放的）
 	local function GetRightMineSpellMap()
 		local spellMap = {}
 		for spellID, info in pairs(PlateColorDB.rightDotList or {}) do
@@ -512,10 +527,13 @@ if DoesTemplateExist("CustomAuraContainerTemplate") then
 		return spellMap
 	end
 
-	-- 控制组应排除的法术：内置表（跟随嘲讽开关）+ 设置窗口列表配置过的
-	-- 避免同一法术在控制组与组2/组3里重复显示
+	-- 控制组应排除的法术：内置表（组2 常驻 + 组3 嘲讽，不受开关影响）+ 设置窗口列表配置过的
+	-- 避免同一法术在控制组与组2/组3/组4里重复显示
 	local function GetControlExcludeMap()
-		local excludeMap = GetRightExtraSpellMap()
+		local excludeMap = CopyTable(RIGHT_EXTRA_SPELLS)
+		for spellID in pairs(RIGHT_TAUNT_SPELLS) do
+			excludeMap[spellID] = true
+		end
 		for spellID, info in pairs(PlateColorDB.rightDotList or {}) do
 			if info then
 				excludeMap[spellID] = true
@@ -524,9 +542,10 @@ if DoesTemplateExist("CustomAuraContainerTemplate") then
 		return excludeMap
 	end
 
-	-- 列表增删/显示/隐藏切换后，更新所有姓名板的控制组排除 与 组2/组3 的法术表
+	-- 列表增删/显示/隐藏切换后，更新所有姓名板的控制组排除 与 组2/组3/组4 的法术表
 	function ns.RebuildControlFilters()
-		local extraMap = GetRightExtraSpellMap()
+		local extraMap = RIGHT_EXTRA_SPELLS
+		local tauntMap = GetRightTauntSpellMap()
 		local mineMap = GetRightMineSpellMap()
 		local excludeMap = GetControlExcludeMap()
 		for _, namePlate in ipairs(C_NamePlate.GetNamePlates()) do
@@ -535,6 +554,7 @@ if DoesTemplateExist("CustomAuraContainerTemplate") then
 				pcall(unitFrame.PC_ControlAuras.SetAuraGroupCandidateFilters, unitFrame.PC_ControlAuras, "control", { excludeSpellIDs = excludeMap })
 				pcall(unitFrame.PC_ControlAuras.SetAuraGroupCandidateFilters, unitFrame.PC_ControlAuras, "controlAll", { nameplateShowAll = true, excludeSpellIDs = excludeMap })
 				pcall(unitFrame.PC_ControlAuras.SetAuraGroupCandidateFilters, unitFrame.PC_ControlAuras, "extra", { includeSpellIDs = extraMap })
+				pcall(unitFrame.PC_ControlAuras.SetAuraGroupCandidateFilters, unitFrame.PC_ControlAuras, "taunt", { includeSpellIDs = tauntMap })
 				pcall(unitFrame.PC_ControlAuras.SetAuraGroupCandidateFilters, unitFrame.PC_ControlAuras, "mine", { includeSpellIDs = mineMap })
 			end
 		end
@@ -567,15 +587,23 @@ if DoesTemplateExist("CustomAuraContainerTemplate") then
 				InitAuraButton(btn, 25, true)
 			end,
 		})
-		-- 组2：内置的额外监控减益（不限施放者，仅显示表内的法术）
+		-- 组2：内置的额外监控减益（不限施放者，始终显示，仅显示表内的法术）
 		c:AddAuraGroup("extra", "HARMFUL", {
 			layout = { elementSpacing = 1, groupSpacing = 1 },
-			candidateFilters = { includeSpellIDs = GetRightExtraSpellMap() },
+			candidateFilters = { includeSpellIDs = RIGHT_EXTRA_SPELLS },
 			initializeFrame = function(btn)
 				InitAuraButton(btn, 25, true)
 			end,
 		})
-		-- 组3：设置窗口「右侧减益过滤器」里 show=true 的额外监控减益（只显示自己施放的）
+		-- 组3：嘲讽类光环（排除自己施放的；开关与副本限制见 GetRightTauntSpellMap）
+		c:AddAuraGroup("taunt", "HARMFUL|!PLAYER", {
+			layout = { elementSpacing = 1, groupSpacing = 1 },
+			candidateFilters = { includeSpellIDs = GetRightTauntSpellMap() },
+			initializeFrame = function(btn)
+				InitAuraButton(btn, 25, true)
+			end,
+		})
+		-- 组4：设置窗口「右侧减益过滤器」里 show=true 的额外监控减益（只显示自己施放的）
 		c:AddAuraGroup("mine", "HARMFUL|PLAYER", {
 			layout = { elementSpacing = 1, groupSpacing = 1 },
 			candidateFilters = { includeSpellIDs = GetRightMineSpellMap() },
@@ -591,7 +619,8 @@ if DoesTemplateExist("CustomAuraContainerTemplate") then
 	local function RefreshControlFilters(c)
 		pcall(c.SetAuraGroupCandidateFilters, c, "control", { excludeSpellIDs = GetControlExcludeMap() })
 		pcall(c.SetAuraGroupCandidateFilters, c, "controlAll", { nameplateShowAll = true, excludeSpellIDs = GetControlExcludeMap() })
-		pcall(c.SetAuraGroupCandidateFilters, c, "extra", { includeSpellIDs = GetRightExtraSpellMap() })
+		pcall(c.SetAuraGroupCandidateFilters, c, "extra", { includeSpellIDs = RIGHT_EXTRA_SPELLS })
+		pcall(c.SetAuraGroupCandidateFilters, c, "taunt", { includeSpellIDs = GetRightTauntSpellMap() })
 		pcall(c.SetAuraGroupCandidateFilters, c, "mine", { includeSpellIDs = GetRightMineSpellMap() })
 	end
 
@@ -675,7 +704,7 @@ if DoesTemplateExist("CustomAuraContainerTemplate") then
 	end)
 
 	-- ═══ 进出副本时重算右侧过滤 ═══
-	-- GetRightExtraSpellMap 里「嘲讽」按 IsInInstance() 判定，进/出副本要重建已存在姓名板的过滤
+	-- GetRightTauntSpellMap 里「猎人宠物嘲讽」按 IsInInstance() 判定，进/出副本要重建已存在姓名板的过滤
 	local prevInInstance = IsInInstance()
 	local function OnZoneChanged()
 		local inInstance = IsInInstance()

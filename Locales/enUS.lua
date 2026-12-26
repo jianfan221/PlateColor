@@ -117,8 +117,8 @@ ns.enUS = {
 ["右侧控制光环尺寸"] = "Right Control Aura Size",
 ["右侧减益过滤器"] = "Right Debuff Filter",
 ["右侧减益过滤器鼠标提示"] = "Control show/hide of right control auras and extra debuffs by spell ID",
-["副本内显示嘲讽"] = "Show Taunt in Instances",
-["显示嘲讽鼠标提示"] = "Show the Taunt aura on the target's nameplate when you taunt it",
+["显示嘲讽"] = "Show Taunt",
+["显示嘲讽鼠标提示"] = "Show the Taunt aura on the target's nameplate (excluding your own taunts; hunter pet taunts only in instances)",
 
 ["标记"] = "Mark",
 ["标记尺寸"] = "Mark Size",
