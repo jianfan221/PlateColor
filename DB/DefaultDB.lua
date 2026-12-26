@@ -28,9 +28,11 @@ ns.Defaults = {
 	castPoint = 2,				--施法名称位置
 	castTime = true,			--施法剩余时间
 	castTextScale = 11,			--施法条文本大小
+	castTargetName = true,		--显示施法目标名字(施法时显示,玩家单位始终显示)
 	castTargetPoint = 4,		--施法目标名字位置
 	castTargetScale = 22,		--施法目标名字大小
-	castTargetAlways = false,	--始终显示施法目标名字(常驻显示单位当前目标)
+	castTargetPlayerAlways = true,	--始终显示玩家目标(玩家姓名板常驻显示当前目标)
+	castTargetAlways = false,	--始终显示姓名版目标(常驻显示单位当前目标)
 	nointerrupcolor = {r=0.6, g=0.6, b=0.6},    --不可打断颜色
 	castcolor = {r=0.9, g=0.9, b=0},         --读条颜色
 	channelcolor = {r=0, g=1, b=0},            --引导颜色

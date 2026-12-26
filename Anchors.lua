@@ -199,7 +199,6 @@ function ns.SetPoints(self)
 		castBar.Text:ClearAllPoints();
 		castBar.Icon:ClearAllPoints();
 		castBar.BorderShield:ClearAllPoints();
-		castBar.CastTargetNameText:ClearAllPoints();
 		PixelUtil.SetPoint(castBar, "BOTTOMLEFT", self, "BOTTOMLEFT", -hpWidht+50, 0);
 		PixelUtil.SetPoint(castBar, "TOPRIGHT", self, "BOTTOMRIGHT", hpWidht-50, castBarHeight);
 		PixelUtil.SetHeight(castBar.Spark,castBarHeight*2)--施法闪光高度
@@ -221,45 +220,14 @@ function ns.SetPoints(self)
 		castBar.Text:SetFontObject("PC_FontOutline");--施法文本尺寸
 		castBar.Text:SetFontHeight(castTextScales)
 		castBar.Text:SetSmoothScaling(false)
-		castBar.CastTargetNameText:SetFontObject("PC_FontOutline");--施法目标尺寸
-		castBar.CastTargetNameText:SetFontHeight(castTargetScales)
-		castBar.CastTargetNameText:SetSmoothScaling(false)
 		
 		if PlateColorDB.castPoint == 1 then --左
 			PixelUtil.SetPoint(castBar.Text,"LEFT", castBar, "LEFT", 0, 0);--施法文本位置
 		elseif PlateColorDB.castPoint == 2 then--中
 			PixelUtil.SetPoint(castBar.Text,"CENTER", castBar, "CENTER", 0, 0);--施法文本位置
 		end
-		if PlateColorDB.castTargetAlways then
-			--始终显示施法目标:父框体设为血条,常驻显示单位当前目标名
-			self.CastTargetNameText = castBar.CastTargetNameText
-			local hb = self.HealthBarsContainer.healthBar
-			self.CastTargetNameText:SetParent(hb)
-			if not hb.PC_TargetOnUpdate then
-				hb.PC_TargetOnUpdate = true
-				hb:HookScript("OnUpdate", function(f, elapsed)
-					f.PC_TargetTimer = (f.PC_TargetTimer or 0) + elapsed
-					if f.PC_TargetTimer < 0.25 or not self.unit then return end
-					f.PC_TargetTimer = 0
-					local target = self.unit .. "target"
-					local name = UnitName(target)
-					local text = self.CastTargetNameText
-					text:SetText(name ~= nil and name or "")
-					local color = UnitIsPlayer(target) and C_ClassColor.GetClassColor((UnitClassBase(target))) or UnitReaction(target, "player") and FACTION_BAR_COLORS[UnitReaction(target, "player")]
-					if color ~= nil then text:SetVertexColor(color.r, color.g, color.b) end
-					text:Show()
-				end)
-			end
-		end
-		if PlateColorDB.castTargetPoint == 1 then--右侧内部
-			PixelUtil.SetPoint(castBar.CastTargetNameText,"RIGHT", castBar, "RIGHT", 1, -1); --施法目标名字
-		elseif PlateColorDB.castTargetPoint == 2 then--右侧外部
-			PixelUtil.SetPoint(castBar.CastTargetNameText,"BOTTOMLEFT", castBar, "BOTTOMRIGHT", 1, -1); --施法目标名字
-		elseif PlateColorDB.castTargetPoint == 3 then--右侧中
-			PixelUtil.SetPoint(castBar.CastTargetNameText,"LEFT", self.HealthBarsContainer.healthBar, "RIGHT", 1, -1); --施法目标名字
-		elseif PlateColorDB.castTargetPoint == 4 then--右上
-			PixelUtil.SetPoint(castBar.CastTargetNameText,"BOTTOMLEFT", self.HealthBarsContainer.healthBar, "TOPRIGHT", -8, -1); --施法目标名字
-		end
+		--施法目标名字(自建文本,不走暴雪的 CastTargetNameText)
+		ns.UpdateCastTargetName(self, castTargetScales)
 		--创建施法剩余时间文本
 		if not castBar.PCCastTimeText then
 			castBar.PCCastTimeText = castBar:CreateFontString(nil)

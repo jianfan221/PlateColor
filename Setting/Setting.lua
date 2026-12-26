@@ -141,8 +141,9 @@ ns.AddTab(L["施法条"], function()
 	ns.AddColor(L["引导法术颜色"], L["引导法术颜色"], "channelcolor", ns.SetCastBarInitColor)
 
 	ns.AddSection(L["施法目标"])
-	ns.AddCVarCheck(L["显示施法目标"], L["显示施法目标"], "nameplateCastBarDisplay", Enum.NamePlateCastBarDisplay.SpellTarget)
-	ns.AddCheck(L["始终显示施法目标"], L["始终显示施法目标鼠标提示"], "castTargetAlways", ns.SetPoints)
+	ns.AddCheck(L["显示施法目标"], L["显示施法目标鼠标提示"], "castTargetName", ns.SetPoints)
+	ns.AddCheck(L["始终显示玩家目标"], L["始终显示玩家目标鼠标提示"], "castTargetPlayerAlways", ns.SetPoints)
+	ns.AddCheck(L["始终显示姓名版目标"], L["始终显示姓名版目标鼠标提示"], "castTargetAlways", ns.SetPoints)
 	local castTargettable = {{L["右侧内部"],1},{L["右侧外部"],2},{L["右中"],3},{L["右上"],4}}
 	ns.AddDropdown(L["施法目标名字位置"], L["施法目标名字位置"], castTargettable, "castTargetPoint", ns.SetPoints)
 	ns.AddSlider(L["施法目标名字尺寸"], L["施法目标名字尺寸"], 8, 30, 1, "%d", "castTargetScale", ns.SetPoints)

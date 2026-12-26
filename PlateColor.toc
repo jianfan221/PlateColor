@@ -21,6 +21,7 @@ BarColor.lua
 BarSlayline.lua
 BarTexture.lua
 CastBar.lua
+CastTarget.lua
 LevelText.lua
 MarkFocus.lua
 MarkQuest.lua
