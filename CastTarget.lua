@@ -47,22 +47,24 @@ local function UpdateCastTargetText(unitFrame)
 		return
 	end
 	local castBar = ns.GetCastBar(unitFrame)
-	-- 默认跟随姓名板施法条显隐;勾选"始终显示姓名版目标"就不跟施法条;"始终显示玩家目标"勾选时玩家单位常驻
-	if not (PlateColorDB.castTargetAlways
+	-- 常驻模式:勾选"始终显示姓名版目标"或"始终显示玩家目标"时的玩家单位,不跟施法条显隐
+	local alwaysShow = PlateColorDB.castTargetAlways
 		or (PlateColorDB.castTargetPlayerAlways and unitFrame:IsPlayer())
-		or (castBar and castBar:IsShown())) then
+	if not (alwaysShow or (castBar and castBar:IsShown())) then
 		if text:IsShown() then text:Hide() end
 		return
 	end
 	local unit = unitFrame.unit
 	local name
 	local r, g, b = 1, 1, 1
-	if UnitShouldDisplaySpellTargetName(unit) then
+	-- 只有"施法时才显示"用施法目标:施法目标是施法开始那一刻锁定的,目标中途切换不会变
+	-- 常驻模式显示的是单位当前目标,目标一变下一轮扫描就跟上
+	if not alwaysShow and UnitShouldDisplaySpellTargetName(unit) then
 		-- 施法中且法术有目标:用引擎锁定的施法目标(与暴雪 CastTargetNameText 同一来源),职业色同暴雪
 		name = UnitSpellTargetName(unit)
 		r, g, b = GetClassColorRGB(UnitSpellTargetClass(unit))
 	else
-		-- 非施法 / 法术无目标:回落到单位当前目标(玩家职业色,其它按阵营色)
+		-- 常驻模式 / 非施法 / 法术无目标:单位当前目标(玩家职业色,其它按阵营色)
 		local target = unit .. "target"
 		name = UnitName(target)
 		if UnitIsPlayer(target) then
