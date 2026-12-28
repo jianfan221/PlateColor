@@ -31,7 +31,7 @@ function ns.StripPersonalResourceBorders()
 end
 
 -- 无限服（Camelot）血条/法力条直接显示数值，其他客户端显示百分比
-local isCamelot = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
+local isForever = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 
 function ns.SetPersonalTexture()
 	if not PlateColorDB.myHPSetup then return end
@@ -79,7 +79,7 @@ function ns.SetPersonalTexture()
 		HB.Text:SetSmoothScaling(false)
 		HB:HookScript("OnValueChanged", function(self)
 			if not self:IsShown() then return end
-			if isCamelot then
+			if isForever then
 				self.Text:SetText(ns.value(UnitHealth("player")))
 			else
 				local HPPer = UnitHealthPercent("player", true, CurveConstants.ScaleTo100)
@@ -90,7 +90,7 @@ function ns.SetPersonalTexture()
 	HB.Text:SetShown(true)
 	HB.Text:SetFontObject("PC_FontOutline")
 	HB.Text:SetFontHeight(PlateColorDB.myHPheight*1.2)
-	if isCamelot then
+	if isForever then
 		HB.Text:SetText(ns.value(UnitHealth("player")))
 	else
 		local HPPer = UnitHealthPercent("player", true, CurveConstants.ScaleTo100)
@@ -106,7 +106,7 @@ function ns.SetPersonalTexture()
 		PB.Text:SetSmoothScaling(false)
 		PB:HookScript("OnValueChanged", function(self)
 			if not self:IsShown() then return end
-			if isCamelot or UnitPowerType("player") ~= 0 then
+			if isForever or UnitPowerType("player") ~= 0 then
 				self.Text:SetText(ns.value(self:GetValue()))
 			else
 				local powerPer = UnitPowerPercent("player", 0, true, CurveConstants.ScaleTo100)
@@ -117,7 +117,7 @@ function ns.SetPersonalTexture()
 	PB.Text:SetShown(true)
 	PB.Text:SetFontObject("PC_FontOutline")
 	PB.Text:SetFontHeight(PlateColorDB.myHPheight*1.2)
-	if isCamelot or UnitPowerType("player") ~= 0 then
+	if isForever or UnitPowerType("player") ~= 0 then
 		PB.Text:SetText(ns.value(PB:GetValue()))
 	else
 		local powerPer = UnitPowerPercent("player", 0, true, CurveConstants.ScaleTo100)
@@ -141,8 +141,12 @@ function ns.SetPersonalTexture()
 					self.Text:SetText(string.format("%d", maxHealth > 0 and (stagger / maxHealth * 100) or 0))
 				end
 			elseif self.powerName == "MANA" then
-				local powerPer = UnitPowerPercent("player", 0, true, CurveConstants.ScaleTo100)
-				self.Text:SetText(string.format("%d", powerPer))
+				if isForever then
+					self.Text:SetText(ns.value(self:GetValue()))
+				else
+					local powerPer = UnitPowerPercent("player", 0, true, CurveConstants.ScaleTo100)
+					self.Text:SetText(string.format("%d", powerPer))
+				end
 			elseif self.powerName then
 				self.Text:SetText(string.format("%d",self:GetValue()))
 			end
@@ -159,6 +163,8 @@ function ns.SetPersonalTexture()
 		else
 			AB.Text:SetText(string.format("%d", maxHealth > 0 and (stagger / maxHealth * 100) or 0))
 		end
+	elseif AB.powerName == "MANA" and isForever then
+		AB.Text:SetText(ns.value(AB:GetValue()))
 	elseif AB.powerName then
 		AB.Text:SetText(string.format("%d",AB:GetValue()))
 	end
@@ -175,9 +181,20 @@ function ns.AddNewPowerBar()
 		if NewPowerBar then NewPowerBar:Hide() end
 		return
 	end
+	-- 正式服德鲁伊不显示备用资源条（正式服猫/熊形态不显示蓝条）；无限服保留蓝条随形态显示
 	local _,classname = UnitClass("player")
+	local AB = PersonalResourceDisplayFrame.AlternatePowerBar
 	if classname == "DRUID" then
-		PersonalResourceDisplayFrame.AlternatePowerBar:Hide()
+		if isForever then
+			-- 无限服：猫/熊形态（主资源不是法力）显示蓝条；精简2行模式隐藏蓝条以保持两行布局
+			if PlateColorDB.myHPShowMode ~= 2 and UnitPowerType("player") ~= 0 then
+				AB:Show()
+			else
+				AB:Hide()
+			end
+		else
+			AB:Hide()
+		end
 	end
 
 	-- 创建父框架
@@ -208,7 +225,6 @@ function ns.AddNewPowerBar()
 	local AA = PersonalResourceDisplayFrame
 	local HB = PersonalResourceDisplayFrame.HealthBarsContainer
 	local PB = PersonalResourceDisplayFrame.PowerBar
-	local AB = PersonalResourceDisplayFrame.AlternatePowerBar
 	local classFrame = PersonalResourceDisplayFrame.classFrame
 	local NB = (classFrame and classFrame:IsShown()) and classFrame or nil
 	HB:ClearAllPoints()
@@ -500,6 +516,15 @@ end)
 ns.hookcvar("nameplateShowSelf", ns.AllmyPowerBar)
 
 ns.event("TRAIT_CONFIG_UPDATED", ns.AddNewPowerBar)
+
+if isForever then
+	-- 无限服：德鲁伊变形后蓝条显隐变化，按新形态重新排布
+	ns.event("UPDATE_SHAPESHIFT_FORM", function()
+		if select(2, UnitClass("player")) == "DRUID" then
+			ns.AddNewPowerBar()
+		end
+	end)
+end
 
 ns.hook(EditModeManagerFrame, "OnSystemPositionChange", function(edit,self)
 	if not PlateColorDB.myHPEdit then return end
